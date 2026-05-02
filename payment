@@ -1,0 +1,95 @@
+// ===============================
+// STRATEGY PATTERN
+// ===============================
+interface PaymentStrategy {
+    void pay(double amount);
+}
+
+class CashPayment implements PaymentStrategy {
+    public void pay(double amount) {
+        System.out.println("Paid Cash: $" + amount);
+    }
+}
+
+class CardPayment implements PaymentStrategy {
+    public void pay(double amount) {
+        System.out.println("Paid By Card: $" + amount);
+    }
+}
+
+class WalletPayment implements PaymentStrategy {
+    public void pay(double amount) {
+        System.out.println("Paid By Wallet: $" + amount);
+    }
+}
+
+// ===============================
+// MAIN CLASS
+// ===============================
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        SystemManager.getInstance().startSystem();
+
+        // ===============================
+        // INPUT (WITH VALIDATION)
+        // ===============================
+        String name = Validator.getValidName(input);
+        String phone = Validator.getValidPhone(input);
+        Customer customer = new Customer(name, phone);
+
+        String model = Validator.getValidCarModel(input);
+        String plate = Validator.getValidPlate(input);
+        Car car = new Car(model, plate);
+
+        // ===============================
+        // WASH CHOICE
+        // ===============================
+        System.out.println("\nChoose Wash:");
+        System.out.println("1. Basic");
+        System.out.println("2. Premium");
+        System.out.println("3. Full");
+
+        int washChoice = Validator.getValidChoice(input, 1, 3);
+        WashService service = WashFactory.createWash(washChoice);
+
+        // Decorators
+        service = new WaxDecorator(service);
+        service = new InteriorDecorator(service);
+
+        // ===============================
+        // PAYMENT
+        // ===============================
+        System.out.println("\nChoose Payment:");
+        System.out.println("1. Cash");
+        System.out.println("2. Card");
+        System.out.println("3. Wallet");
+
+        int payChoice = Validator.getValidChoice(input, 1, 3);
+
+        PaymentStrategy payment;
+        switch (payChoice) {
+            case 1: payment = new CashPayment(); break;
+            case 2: payment = new CardPayment(); break;
+            case 3: payment = new WalletPayment(); break;
+            default: payment = new CashPayment();
+        }
+
+        // ===============================
+        // OBSERVER
+        // ===============================
+        WashNotifier notifier = new WashNotifier();
+        notifier.addObserver(new EmailNotifier());
+        notifier.addObserver(new SmsNotifier());
+
+        // ===============================
+        // FACADE EXECUTION
+        // ===============================
+        CarWashFacade facade = new CarWashFacade();
+
+        facade.process(customer, car, service, payment, notifier);
+    }
+}
